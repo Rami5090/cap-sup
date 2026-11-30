@@ -46,11 +46,18 @@ export function decodeDataset(ds: OfferDataset): Offer[] {
     code: c[0], nom: c[1], lat: c[2], lon: c[3], loyerM2: c[4], loyerCommunal: c[5] === 1, zone: c[6],
     crous10: c[7], crousNearestKm: c[8], dep: c[9], pop: c[10]
   }));
+  // Une même action de formation ONISEP peut être proposée sur plusieurs campus : chaque lieu garde un identifiant propre
+  // (un doublon fait planter l'affichage des listes).
+  const used = new Set<string>();
   return ds.offers.map((o) => {
     const [etab, uai] = ds.etabs[o.et];
     const commune = communes[o.cm];
+    let id = o.id;
+    for (let n = 2; used.has(id); n++) id = `${o.id}-${n}`;
+    used.add(id);
     return {
       ...o,
+      id,
       etab,
       uai,
       commune,

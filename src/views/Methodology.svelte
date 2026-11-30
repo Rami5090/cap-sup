@@ -4,6 +4,7 @@
     ALTERNANCE_LOAD, APPRENTI_SOURCE, BOURSES_SOURCE, CO2_PER_KM, CO2_SOURCE, COLOC_FACTOR, CROUS_RENT, DETOUR, FEES,
     FEES_SOURCE, PENIBILITE, RENT_SOURCE, SMIC_BRUT, STUDIO_M2, TRANSPORT_LABELS, TYPES, TYPES_BY_LEVEL, ZONAGE_SOURCE
   } from '../lib/constants';
+  import { CHECKED, PLATFORMS, fmtDate } from '../lib/calendar';
   import { CRITERIA, FAMILIES } from '../lib/criteria';
   import { fmt1, fmtEuro, fmtInt } from '../lib/format';
   import { data } from '../lib/store.svelte';
@@ -28,6 +29,7 @@
     matieres: 'Moyenne de tes notes dans les matières clés du domaine, comparée au niveau attendu (déduit de la sélectivité ou des mentions des admis). Égalité = 70 ; chaque point d’écart vaut 12 points de note.',
     competences: 'Chaque compétence exigée (domaine + type de formation + alternance) fixe un niveau cible de 3 à 5 sur 5. La note mesure l’écart avec ton auto-évaluation.',
     insertion: 'Taux d’emploi salarié à 18 mois (60 %), part d’emplois stables (25 %) et salaire net médian (15 %) des diplômés, pour ce diplôme dans l’établissement, sinon à défaut la moyenne nationale de la mention ou celle de l’établissement.',
+    qualite: 'Moyenne pondérée de la garantie de l’État sur le diplôme (50 %) : diplôme national accrédité après évaluation du Hcéres, titre d’ingénieur habilité par la CTI, diplôme d’État = 100 ; diplôme visé (CEFDG) = 90 ; bachelor ou titre d’école = 60 ; MSc = 45 ; de l’attractivité (35 %) : candidats par place, rangés parmi les formations du même type (Mon Master, Parcoursup), du moins demandé = 20 au plus demandé = 100 ; et après le bac du niveau des admis (15 %) : part de mentions Bien et Très bien. Sans donnée de candidatures, seule la reconnaissance compte.',
     budget: 'Différence entre tes ressources mensuelles (aides, bourse lissée sur 10 mois, épargne, salaire d’apprenti) et tes dépenses (logement si tu déménages, vie courante, transports, frais de scolarité et CVEC lissés). Équilibre = 70/100 ; −500 €/mois = 0 ; +300 €/mois = 100.',
     immobilier: 'Loyer au m² charges comprises des T1-T2 dans la commune : 11 €/m² = 100, 17 €/m² = 60, 33 €/m² = 5. Non concerné si tu restes chez toi.',
     logement: 'Résidences Crous à moins de 10 km et tension du marché (zonage ABC : A bis = 20 … C = 85), pondérées selon le logement que tu vises. Bonus si l’établissement propose un internat ou des solutions d’hébergement.',
@@ -49,7 +51,7 @@
 
   <section class="card formula">
     <h2>Le taux de compatibilité</h2>
-    <p>Chaque formation reçoit une note de 0 à 100 sur 17 critères. Le taux est leur moyenne pondérée par l’importance que tu donnes à chacun (de 0 à 5) :</p>
+    <p>Chaque formation reçoit une note de 0 à 100 sur 18 critères. Le taux est leur moyenne pondérée par l’importance que tu donnes à chacun (de 0 à 5) :</p>
     <p class="eq">Taux = Σ (importance × note) ÷ Σ importance</p>
     <p class="muted small">
       Un critère « non concerné » (par exemple le coût du logement quand tu restes chez toi) est retiré du calcul : il ne
@@ -104,6 +106,18 @@
         <span class="small muted">kg CO2e par voyageur·km</span>
         <a class="small" href={CO2_SOURCE.url} target="_blank" rel="noopener">{CO2_SOURCE.label}</a>
       </li>
+      <li class="card card-flat">
+        <strong>Reconnaissance des diplômes (critère « qualité »)</strong>
+        <span class="small muted">Diplômes nationaux (accréditation de l’État après évaluation du Hcéres), titres d’ingénieur (CTI), diplômes visés (CEFDG), titres d’école (RNCP)</span>
+        <a class="small" href="https://www.onisep.fr/orientation/l-enseignement-superieur/quelle-reconnaissance-pour-les-diplomes-du-superieur" target="_blank" rel="noopener">ONISEP – Quelle reconnaissance pour les diplômes du supérieur ?</a>
+      </li>
+      {#each [PLATFORMS.parcoursup, PLATFORMS.monmaster] as p (p.id)}
+        <li class="card card-flat">
+          <strong>Calendrier {p.name} {p.campaign} (liste de vœux)</strong>
+          <span class="small muted">{p.official ? 'Calendrier officiel' : 'Pas encore publié : dates de la campagne précédente, pour repère'} · vérifié le {fmtDate({ start: CHECKED, label: '' })}</span>
+          <a class="small" href={p.source} target="_blank" rel="noopener">Source officielle</a>
+        </li>
+      {/each}
       <li class="card card-flat">
         <strong>Fond de carte</strong>
         <span class="small muted">Plan IGN, service de tuiles de la Géoplateforme</span>

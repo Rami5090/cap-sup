@@ -1,6 +1,7 @@
 // Données chargées (formations, références, métiers) partagées entre les vues.
 import { loadLicences, loadMeta, loadMetiers, loadOffers, type LicenceMention, type Meta } from './data';
 import { buildJobsIndex, type JobsIndex } from './jobs';
+import { computeDemand } from './quality';
 import { computeIdf, type ScoringContext } from './scoring';
 import type { Level, Offer } from './types';
 
@@ -15,11 +16,14 @@ class DataStore {
 
   /** Poids des mots (rareté parmi les formations du niveau chargé), pour le critère « thématique ». */
   idf = $derived(computeIdf(this.offers));
+  /** Candidats par place par type de formation, pour le critère « qualité ». */
+  demand = $derived(computeDemand(this.offers));
   ctx: ScoringContext = $derived({
     licenceToMasters: new Map(this.licences.map((l) => [l.key, new Set(l.masters)])),
     medianRentM2: this.meta?.refs.rentM2?.[2] ?? 17.2,
     jobs: this.jobs ?? undefined,
-    idf: this.idf
+    idf: this.idf,
+    demand: this.demand
   });
   byId = $derived(new Map(this.offers.map((o) => [o.id, o])));
 

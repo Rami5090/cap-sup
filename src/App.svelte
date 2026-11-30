@@ -6,6 +6,7 @@
   import Home from './views/Home.svelte';
   import Methodology from './views/Methodology.svelte';
   import Results from './views/Results.svelte';
+  import Wishlist from './views/Wishlist.svelte';
   import Wizard from './views/Wizard.svelte';
 
   const route = $derived.by(() => {
@@ -14,6 +15,7 @@
     if (m) return { name: 'profil' as const, step: Number(m[1]) };
     if (p.startsWith('/resultats')) return { name: 'resultats' as const };
     if (p.startsWith('/comparer')) return { name: 'comparer' as const };
+    if (p.startsWith('/voeux')) return { name: 'voeux' as const };
     if (p.startsWith('/methode')) return { name: 'methode' as const };
     return { name: 'accueil' as const };
   });
@@ -24,7 +26,7 @@
     else root.dataset.theme = app.theme;
   });
 
-  const TITLES = { accueil: 'Accueil', profil: 'Mon profil', resultats: 'Résultats', comparer: 'Comparer', methode: 'Méthode et sources' };
+  const TITLES = { accueil: 'Accueil', profil: 'Mon profil', resultats: 'Résultats', comparer: 'Comparer', voeux: 'Mes vœux', methode: 'Méthode et sources' };
   $effect(() => {
     document.title = `${TITLES[route.name]} · Cap Sup`;
   });
@@ -52,6 +54,9 @@
       <a href="#/comparer" aria-current={route.name === 'comparer' ? 'page' : undefined} onclick={() => (menu = false)}>
         <Icon name="columns" size={18} /> Comparer {#if app.compare.length}<span class="count">{app.compare.length}</span>{/if}
       </a>
+      <a href="#/voeux" aria-current={route.name === 'voeux' ? 'page' : undefined} onclick={() => (menu = false)}>
+        <Icon name="star" size={18} /> Mes vœux {#if app.favorites.length}<span class="count">{app.favorites.length}</span>{/if}
+      </a>
       <a href="#/methode" aria-current={route.name === 'methode' ? 'page' : undefined} onclick={() => (menu = false)}><Icon name="info" size={18} /> Méthode et sources</a>
     </nav>
     <span class="cloud"><CloudPanel /></span>
@@ -68,6 +73,8 @@
     <Results />
   {:else if route.name === 'comparer'}
     <Compare />
+  {:else if route.name === 'voeux'}
+    <Wishlist />
   {:else if route.name === 'methode'}
     <Methodology />
   {:else}
@@ -145,6 +152,7 @@
     text-decoration: none;
     font-weight: 600;
     font-size: 0.94rem;
+    white-space: nowrap;
   }
   nav a:hover {
     color: var(--text);
@@ -181,7 +189,7 @@
     flex-wrap: wrap;
     justify-content: space-between;
   }
-  @media (max-width: 900px) {
+  @media (max-width: 1100px) {
     .burger {
       display: inline-flex;
       order: 2;

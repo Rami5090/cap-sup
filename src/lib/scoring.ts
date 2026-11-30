@@ -1,4 +1,4 @@
-// Moteur de compatibilité : 17 sous-scores (0-100) indépendants des pondérations, puis moyenne pondérée.
+// Moteur de compatibilité : 18 sous-scores (0-100) indépendants des pondérations, puis moyenne pondérée.
 // Un sous-score « null » signifie « non concerné » : il est exclu de la moyenne (ex. coût du logement si
 // l'étudiant reste chez ses parents, continuité avec l'entreprise s'il n'est pas en alternance).
 import {
@@ -13,6 +13,7 @@ import { fmt1, fmtDuration, fmtEuro, fmtInt, fmtKm, fmtPct } from './format';
 import { haversineKm } from './geo';
 import { GOAL_BY_ID, sectorDomains, type JobsIndex } from './jobs';
 import { isAlternant } from './profile';
+import { recognition, scoreQualite, type DemandIndex } from './quality';
 import { norm, stemLabels, stems } from './text';
 import type {
   Budget, CriterionId, CriterionScore, Diploma, DomainId, Evaluation, GoalId, Metier, Mobility, Offer, Profile, SkillId,
@@ -28,6 +29,8 @@ export interface ScoringContext {
   jobs?: JobsIndex;
   /** Rareté des mots parmi les formations (idf), pour le critère « thématique ». */
   idf?: Map<string, number>;
+  /** Candidats par place par type de formation, pour le critère « qualité ». */
+  demand?: DemandIndex;
 }
 
 export type Assessment = Omit<Evaluation, 'total' | 'reliability'>;
@@ -836,6 +839,7 @@ const SCORERS: Record<CriterionId, Scorer> = {
   matieres: scoreMatieres,
   competences: scoreCompetences,
   insertion: scoreInsertion,
+  qualite: (o, _p, ctx, _m, _b, x) => scoreQualite(o, ctx, x),
   budget: scoreBudget,
   immobilier: scoreImmobilier,
   logement: scoreLogement,
@@ -844,7 +848,7 @@ const SCORERS: Record<CriterionId, Scorer> = {
   carbone: scoreCarbone
 };
 
-/** Calcule les 17 sous-scores d'une offre pour un profil (indépendant des pondérations). */
+/** Calcule les 18 sous-scores d'une offre pour un profil (indépendant des pondérations). */
 export function assess(o: Offer, p: Profile, ctx: ScoringContext, explain = true): Assessment {
   const mobility = computeMobility(o, p);
   const budget = computeBudget(o, p, mobility, ctx);
@@ -859,6 +863,7 @@ export function assess(o: Offer, p: Profile, ctx: ScoringContext, explain = true
   if (mobility.tooFar) alerts.push('Trajet plus long que ton maximum');
   if (budget.balance < -100) alerts.push(`Budget : il manque ≈ ${fmtEuro(-budget.balance)}/mois`);
   if ((scores.admission.score ?? 100) < 20) alerts.push('Admission très sélective pour ton profil');
+  if (recognition(o).score < 60) alerts.push('Diplôme non reconnu par l’État : vérifie le RNCP');
   if (o.al === 2 && p.alternance === 'non') alerts.push('Uniquement en alternance');
   if (!isApprentice(o, p) && (o.st ?? 0) >= 1 && (o.fe ?? 0) >= 5000) alerts.push(`Frais de scolarité élevés (${fmtEuro(o.fe)}/an)`);
   return { offer: o, scores, mobility, budget, alerts };

@@ -80,7 +80,7 @@
       {#if offer.ur && offer.uo}<a class="btn btn-outline btn-sm" href={offer.ur} target="_blank" rel="noopener">Site de la formation <Icon name="external" size={16} /></a>{/if}
       <button class="btn btn-outline btn-sm" aria-pressed={app.favorites.includes(offer.id)} onclick={() => app.toggleFavorite(offer.id)}>
         <Icon name={app.favorites.includes(offer.id) ? 'starfill' : 'star'} size={16} />
-        {app.favorites.includes(offer.id) ? 'Favori' : 'Ajouter aux favoris'}
+        {app.favorites.includes(offer.id) ? 'Dans mes vœux' : 'Ajouter à mes vœux'}
       </button>
       <button class="btn btn-outline btn-sm" disabled={!app.compare.includes(offer.id) && app.compare.length >= 4} onclick={() => app.toggleCompare(offer.id)}>
         <Icon name="columns" size={16} />

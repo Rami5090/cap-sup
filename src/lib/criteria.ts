@@ -73,6 +73,11 @@ export const CRITERIA: CriterionInfo[] = [
     help: 'Taux d’emploi salarié à 18 mois, part d’emplois stables et salaire médian des diplômés (InserSup).'
   },
   {
+    id: 'qualite', family: 'avenir', label: 'Qualité et reconnaissance', short: 'Qualité', icon: 'shieldcheck',
+    question: 'Un diplôme reconnu par l’État et une formation recherchée',
+    help: 'Garantie de l’État sur le diplôme (Hcéres, CTI, CEFDG, diplôme d’État), candidats par place comparés aux formations du même type (Mon Master, Parcoursup) et, après le bac, niveau des admis.'
+  },
+  {
     id: 'enjeux', family: 'avenir', label: 'Tes enjeux pour plus tard', short: 'Enjeux', icon: 'compass',
     question: 'Que la formation serve tes objectifs : emploi, salaire, international, impact…',
     help: 'Moyenne des enjeux que tu as choisis, évalués avec les données de la formation (insertion, salaire, alternance, mots-clés, statuts des métiers accessibles, trajet, charge).'
@@ -114,7 +119,7 @@ export const IMPORTANCE_LABELS = ['Ne compte pas', 'Peu important', 'Utile', 'Im
 
 export const DEFAULT_WEIGHTS: Weights = {
   interet: 5, format: 3, thematique: 3, entreprise: 4, parcours: 4, admission: 4, matieres: 3, competences: 3,
-  metiers: 4, insertion: 3, enjeux: 3, budget: 4, immobilier: 2, logement: 3, trajet: 3, energie: 3, carbone: 1
+  metiers: 4, insertion: 3, qualite: 3, enjeux: 3, budget: 4, immobilier: 2, logement: 3, trajet: 3, energie: 3, carbone: 1
 };
 
 export interface Preset { id: string; label: string; description: string; weights: Weights }
@@ -122,18 +127,18 @@ export const PRESETS: Preset[] = [
   { id: 'equilibre', label: 'Équilibré', description: 'Un peu de tout, priorité à tes envies', weights: DEFAULT_WEIGHTS },
   {
     id: 'budget', label: 'Petit budget', description: 'Coût, logement et aides avant tout',
-    weights: { interet: 4, format: 2, thematique: 2, entreprise: 3, parcours: 3, admission: 3, matieres: 2, competences: 2, metiers: 3, insertion: 2, enjeux: 2, budget: 5, immobilier: 5, logement: 4, trajet: 3, energie: 2, carbone: 1 }
+    weights: { interet: 4, format: 2, thematique: 2, entreprise: 3, parcours: 3, admission: 3, matieres: 2, competences: 2, metiers: 3, insertion: 2, qualite: 2, enjeux: 2, budget: 5, immobilier: 5, logement: 4, trajet: 3, energie: 2, carbone: 1 }
   },
   {
     id: 'ambition', label: 'Ambition et débouchés', description: 'Insertion, niveau et cohérence du parcours',
-    weights: { interet: 4, format: 2, thematique: 3, entreprise: 3, parcours: 4, admission: 3, matieres: 4, competences: 4, metiers: 5, insertion: 5, enjeux: 4, budget: 2, immobilier: 1, logement: 2, trajet: 1, energie: 2, carbone: 1 }
+    weights: { interet: 4, format: 2, thematique: 3, entreprise: 3, parcours: 4, admission: 3, matieres: 4, competences: 4, metiers: 5, insertion: 5, qualite: 5, enjeux: 4, budget: 2, immobilier: 1, logement: 2, trajet: 1, energie: 2, carbone: 1 }
   },
   {
     id: 'proche', label: 'Rester près de chez moi', description: 'Trajets courts, pas de déménagement',
-    weights: { interet: 4, format: 2, thematique: 2, entreprise: 4, parcours: 3, admission: 3, matieres: 2, competences: 2, metiers: 3, insertion: 2, enjeux: 3, budget: 3, immobilier: 1, logement: 1, trajet: 5, energie: 4, carbone: 2 }
+    weights: { interet: 4, format: 2, thematique: 2, entreprise: 4, parcours: 3, admission: 3, matieres: 2, competences: 2, metiers: 3, insertion: 2, qualite: 2, enjeux: 3, budget: 3, immobilier: 1, logement: 1, trajet: 5, energie: 4, carbone: 2 }
   },
   {
     id: 'equilibre_vie', label: 'Équilibre de vie', description: 'Rythme soutenable, peu de fatigue',
-    weights: { interet: 4, format: 3, thematique: 3, entreprise: 3, parcours: 3, admission: 3, matieres: 3, competences: 3, metiers: 3, insertion: 2, enjeux: 4, budget: 3, immobilier: 2, logement: 3, trajet: 4, energie: 5, carbone: 2 }
+    weights: { interet: 4, format: 3, thematique: 3, entreprise: 3, parcours: 3, admission: 3, matieres: 3, competences: 3, metiers: 3, insertion: 2, qualite: 2, enjeux: 4, budget: 3, immobilier: 2, logement: 3, trajet: 4, energie: 5, carbone: 2 }
   }
 ];

@@ -2,6 +2,7 @@
   import Icon from '../components/Icon.svelte';
   import { LEVEL_LABELS } from '../lib/profile';
   import { app, router } from '../lib/state.svelte';
+  import { STEPS as STEP_INFO } from '../lib/steps';
   import StepAvenir from './wizard/StepAvenir.svelte';
   import StepBudget from './wizard/StepBudget.svelte';
   import StepMatieres from './wizard/StepMatieres.svelte';
@@ -13,16 +14,8 @@
 
   let { step }: { step: number } = $props();
 
-  const STEPS = [
-    { title: 'Ton parcours', short: 'Parcours', icon: 'cap', intro: 'D’où tu pars : ton diplôme, ton niveau et ton classement.', Comp: StepParcours },
-    { title: 'Ta situation actuelle', short: 'Situation', icon: 'briefcase', intro: 'Formation initiale ou alternance, ton entreprise et le sujet sur lequel tu travailles.', Comp: StepSituation },
-    { title: 'Matières et compétences', short: 'Matières', icon: 'book', intro: 'Tes points forts, pour estimer ton aisance dans chaque formation.', Comp: StepMatieres },
-    { title: 'Ton projet de formation', short: 'Projet', icon: 'sparkles', intro: 'Ce que tu veux apprendre, ce qui t’attire et le format d’études que tu souhaites.', Comp: StepProjet },
-    { title: 'Métiers et avenir', short: 'Métiers', icon: 'target', intro: 'Les secteurs et les métiers que tu vises, et ce qui compte pour toi plus tard.', Comp: StepAvenir },
-    { title: 'Ta vie pratique', short: 'Vie pratique', icon: 'home', intro: 'Où tu vis, comment tu te déplaces et le rythme que tu peux tenir.', Comp: StepVie },
-    { title: 'Ton budget', short: 'Budget', icon: 'wallet', intro: 'Tes ressources, pour vérifier que chaque option est finançable.', Comp: StepBudget },
-    { title: 'Tes priorités', short: 'Priorités', icon: 'sliders', intro: 'Le poids de chaque critère dans ton taux de compatibilité.', Comp: StepPriorites }
-  ];
+  const COMPS = [StepParcours, StepSituation, StepMatieres, StepProjet, StepAvenir, StepVie, StepBudget, StepPriorites];
+  const STEPS = STEP_INFO.map((s, i) => ({ ...s, Comp: COMPS[i] }));
 
   const current = $derived(Math.min(Math.max(1, Number.isFinite(step) ? step : 1), STEPS.length));
   const S = $derived(STEPS[current - 1]);
@@ -75,6 +68,9 @@
       <button class="btn btn-ghost" onclick={prev}><Icon name="left" size={18} /> Retour</button>
       <span class="spacer"></span>
       {#if missingHome}<span class="small muted hint">Indique ta commune pour calculer les trajets</span>{/if}
+      {#if app.completed && current < STEPS.length}
+        <a class="btn btn-outline btn-lg" href="#/resultats">Voir mes résultats</a>
+      {/if}
       <button class="btn btn-primary btn-lg" onclick={next}>
         {current === STEPS.length ? 'Voir mes résultats' : 'Continuer'}
         <Icon name="arrow" size={18} />

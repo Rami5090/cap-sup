@@ -76,7 +76,7 @@
   </div>
 
   <div class="actions">
-    <button class="btn btn-ghost btn-icon btn-sm" aria-pressed={fav} aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} title="Favori" onclick={() => app.toggleFavorite(o.id)}>
+    <button class="btn btn-ghost btn-icon btn-sm" aria-pressed={fav} aria-label={fav ? 'Retirer de mes vœux' : 'Ajouter à mes vœux'} title="Liste de vœux" onclick={() => app.toggleFavorite(o.id)}>
       <Icon name={fav ? 'starfill' : 'star'} size={18} />
     </button>
     <button
@@ -185,7 +185,7 @@
     color: var(--brand-strong);
     background: var(--brand-soft);
   }
-  .actions [aria-pressed='true'][aria-label*='favoris'] {
+  .actions [aria-pressed='true'][title='Liste de vœux'] {
     color: #d98300;
     background: var(--accent-soft);
   }

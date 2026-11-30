@@ -4,7 +4,7 @@ Cap Sup aide les étudiants qui **terminent un Bac+2 ou un Bac+3** à choisir le
 licences professionnelles, L3, BUT 3e année, écoles d’ingénieurs et de commerce (admissions parallèles), MSc…
 Un mode **post-bac** (Parcoursup) est aussi disponible.
 
-L’application calcule pour chaque formation un **taux de compatibilité** à partir de 17 critères, dont l’étudiant règle
+L’application calcule pour chaque formation un **taux de compatibilité** à partir de 18 critères, dont l’étudiant règle
 lui-même l’importance. Chaque note est expliquée et sourcée.
 
 **Site en ligne : https://rami5090.github.io/cap-sup/**
@@ -18,7 +18,11 @@ lui-même l’importance. Chaque note est expliquée et sourcée.
 - Taux de compatibilité pondéré, recalculé en direct quand on bouge un curseur de priorité.
 - Fiche détaillée par formation : explication de chaque critère, budget mensuel, taux de propositions selon le diplôme
   d’origine (L3, licence pro, BUT), insertion professionnelle, loyers, résidences Crous, empreinte carbone.
-- Filtres (rayon, type, public, alternance, budget, domaines), tri, favoris.
+- Filtres (rayon, type, public, alternance, budget, domaines), tri ; accès direct à chaque étape du profil depuis les
+  résultats (« Modifier une réponse »).
+- **Liste de vœux** classée (statut et notes par vœu, limites Parcoursup et Mon Master contrôlées), exportée en
+  **synthèse imprimable** (où candidater, calendrier officiel, pièces à préparer) et en **agenda `.ics`** des échéances
+  officielles (`src/lib/calendar.ts`, à revérifier à chaque campagne).
 - Carte des formations (fond Plan IGN) avec les résidences Crous.
 - Comparateur de 2 à 4 formations (graphique radar et tableau).
 - Page « Méthode et sources » : formule, hypothèses, limites.
@@ -29,13 +33,13 @@ lui-même l’importance. Chaque note est expliquée et sourcée.
 - Thème clair ou sombre, affichage mobile, navigation au clavier. Sans sauvegarde en ligne, les réponses restent dans
   le navigateur.
 
-## Les 17 critères
+## Les 18 critères
 
 | Famille | Critères |
 | --- | --- |
 | Ton projet | Intérêt pour le domaine, format et rythme, proximité avec ton projet et ton sujet, continuité avec ton entreprise (alternance) |
 | Réussite | Cohérence avec le parcours, chances d’admission, niveau dans les matières clés, compétences |
-| Métiers et avenir | Débouchés vers tes métiers, insertion professionnelle, enjeux pour plus tard (emploi, salaire, international, impact…) |
+| Métiers et avenir | Débouchés vers tes métiers, insertion professionnelle, qualité et reconnaissance (garantie de l’État sur le diplôme : Hcéres, CTI, CEFDG ; candidats par place comparés au même type de formation ; niveau des admis après le bac), enjeux pour plus tard (emploi, salaire, international, impact…) |
 | Argent | Budget (ressources − coûts), coût de l’immobilier |
 | Vie quotidienne | Logement disponible, trajet, ratio énergie / charge |
 | Planète | Empreinte carbone des trajets |

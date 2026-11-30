@@ -186,7 +186,7 @@ export interface Profile {
 
 export type CriterionId =
   | 'interet' | 'format' | 'thematique' | 'entreprise' | 'parcours' | 'admission' | 'matieres' | 'competences'
-  | 'metiers' | 'insertion' | 'enjeux' | 'budget' | 'immobilier' | 'logement' | 'trajet' | 'energie' | 'carbone';
+  | 'metiers' | 'insertion' | 'qualite' | 'enjeux' | 'budget' | 'immobilier' | 'logement' | 'trajet' | 'energie' | 'carbone';
 
 export type Weights = Record<CriterionId, number>; // 0 à 5
 

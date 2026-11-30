@@ -12,8 +12,9 @@
   import { LEVEL_LABELS } from '../lib/profile';
   import { SORT_LABELS, assessAll, focusDomains, prefilter, rankAll, type SortKey } from '../lib/ranking';
   import { app, defaultFilters, router, type Filters } from '../lib/state.svelte';
+  import { STEPS } from '../lib/steps';
   import { data } from '../lib/store.svelte';
-  import type { OfferType, Profile, Weights } from '../lib/types';
+  import type { AlternancePref, OfferType, Profile, Weights } from '../lib/types';
 
   let view = $state<'list' | 'map'>('list');
   let sort = $state<SortKey>('score');
@@ -52,6 +53,12 @@
     app.filters.types = cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t];
   }
   const sortOptions = Object.entries(SORT_LABELS) as [SortKey, string][];
+  const ALTERNANCE: [AlternancePref, string][] = [
+    ['indifferent', 'Peu importe'],
+    ['oui', 'Je la souhaite'],
+    ['uniquement', 'Uniquement en alternance'],
+    ['non', 'Je n’en veux pas']
+  ];
 </script>
 
 <div class="results container">
@@ -128,12 +135,20 @@
             </div>
           </div>
 
+          <div class="field">
+            <span class="field-label small">Alternance</span>
+            <select class="select" bind:value={app.profile.alternance}>
+              {#each ALTERNANCE as [v, label] (v)}<option value={v}>{label}</option>{/each}
+            </select>
+          </div>
+
           <div class="checks">
+            <label><input type="checkbox" bind:checked={app.profile.canMove} /> Je peux déménager</label>
             <label><input type="checkbox" bind:checked={app.filters.publicOnly} /> Établissements publics uniquement</label>
             <label><input type="checkbox" bind:checked={app.filters.alternanceOnly} /> Alternance possible</label>
             <label><input type="checkbox" bind:checked={app.filters.withinBudget} /> Dans mon budget</label>
             <label><input type="checkbox" bind:checked={app.filters.allDomains} /> Tous les domaines (pas seulement mes intérêts)</label>
-            <label><input type="checkbox" bind:checked={onlyFavorites} /> Mes favoris ({app.favorites.length})</label>
+            <label><input type="checkbox" bind:checked={onlyFavorites} /> Ma liste de vœux ({app.favorites.length})</label>
           </div>
 
           <Range label="Compatibilité minimale" min={0} max={90} step={5} bind:value={app.filters.minScore} format={(v) => (v ? `${v} %` : 'Aucune')} />
@@ -164,7 +179,15 @@
           {/if}
         </section>
 
-        <a class="btn btn-ghost btn-sm" href="#/profil/1"><Icon name="edit" size={16} /> Modifier mon profil</a>
+        <section class="card card-flat box">
+          <h2 class="h"><Icon name="edit" size={18} /> Modifier une réponse</h2>
+          <p class="small muted">Va directement à l’étape voulue ; le bouton « Voir mes résultats » te ramène ici.</p>
+          <nav class="steps" aria-label="Étapes du profil">
+            {#each STEPS as s, i (s.short)}
+              <a href="#/profil/{i + 1}"><Icon name={s.icon} size={16} /> {s.short}</a>
+            {/each}
+          </nav>
+        </section>
       </div>
     </aside>
 
@@ -362,6 +385,29 @@
   }
   .reset {
     align-self: flex-start;
+  }
+  .box .h + p {
+    margin: -10px 0 0;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .steps a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .steps a:hover {
+    background: var(--brand-soft);
   }
   .presets {
     margin-bottom: 6px;

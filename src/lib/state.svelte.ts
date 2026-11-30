@@ -5,6 +5,7 @@ import { DEFAULT_WEIGHTS } from './criteria';
 import { defaultProfile } from './profile';
 import { scoped } from './scope';
 import type { Level, OfferType, Profile, Weights } from './types';
+import { emptyWish, type Wish } from './wishlist';
 
 const KEY = 'capsup:v1';
 
@@ -26,7 +27,8 @@ export const defaultFilters = (): Filters => ({
 export interface Saved {
   profile: Profile;
   weights: Weights;
-  favorites: string[];
+  favorites: string[]; // liste de vœux, par ordre de préférence
+  wishes: Record<string, Wish>; // statut et notes de chaque vœu
   compare: string[];
   completed: boolean;
   filters: Filters;
@@ -49,6 +51,7 @@ class AppState {
   profile = $state<Profile>(defaultProfile());
   weights = $state<Weights>({ ...DEFAULT_WEIGHTS });
   favorites = $state<string[]>([]);
+  wishes = $state<Record<string, Wish>>({});
   compare = $state<string[]>([]);
   completed = $state(false);
   filters = $state<Filters>(defaultFilters());
@@ -71,6 +74,7 @@ class AppState {
     this.profile = s.profile ? { ...base, ...s.profile, company: { ...base.company, ...(s.profile.company ?? {}) } } : base;
     this.weights = { ...DEFAULT_WEIGHTS, ...s.weights };
     this.favorites = s.favorites ?? [];
+    this.wishes = s.wishes ?? {};
     this.compare = s.compare ?? [];
     this.filters = { ...defaultFilters(), ...s.filters };
     this.completed = !!s.completed;
@@ -83,6 +87,7 @@ class AppState {
       profile: $state.snapshot(this.profile) as Profile,
       weights: $state.snapshot(this.weights) as Weights,
       favorites: [...this.favorites],
+      wishes: $state.snapshot(this.wishes) as Record<string, Wish>,
       compare: [...this.compare],
       completed: this.completed,
       filters: $state.snapshot(this.filters) as Filters,
@@ -92,7 +97,7 @@ class AppState {
 
   synced(): Synced {
     const s = this.snapshot();
-    return { profile: s.profile, weights: s.weights, favorites: s.favorites, compare: s.compare, completed: s.completed, filters: s.filters };
+    return { profile: s.profile, weights: s.weights, favorites: s.favorites, wishes: s.wishes, compare: s.compare, completed: s.completed, filters: s.filters };
   }
 
   /** Enregistre dans le navigateur ; une vraie modification des réponses est datée et signalée (sauvegarde en ligne). */
@@ -167,7 +172,26 @@ class AppState {
   }
 
   toggleFavorite(id: string) {
-    this.favorites = this.favorites.includes(id) ? this.favorites.filter((x) => x !== id) : [...this.favorites, id];
+    if (this.favorites.includes(id)) {
+      this.favorites = this.favorites.filter((x) => x !== id);
+      delete this.wishes[id];
+    } else this.favorites = [...this.favorites, id];
+  }
+
+  /** Monte (-1) ou descend (+1) un vœu dans l'ordre de préférence. */
+  moveFavorite(id: string, delta: -1 | 1) {
+    const i = this.favorites.indexOf(id);
+    const j = i + delta;
+    if (i < 0 || j < 0 || j >= this.favorites.length) return;
+    const list = [...this.favorites];
+    [list[i], list[j]] = [list[j], list[i]];
+    this.favorites = list;
+  }
+
+  /** Statut et notes d'un vœu (créés à la première modification). */
+  wish(id: string): Wish {
+    this.wishes[id] ??= emptyWish();
+    return this.wishes[id];
   }
 
   toggleCompare(id: string) {
@@ -179,6 +203,7 @@ class AppState {
     this.profile = defaultProfile(this.profile.level);
     this.weights = { ...DEFAULT_WEIGHTS };
     this.favorites = [];
+    this.wishes = {};
     this.compare = [];
     this.filters = defaultFilters();
     this.completed = false;

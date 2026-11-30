@@ -5,6 +5,7 @@
 import { RemoteError, unaaRemote, type Remote } from './remote';
 import { UNAA, scoped } from './scope';
 import { app, type Saved } from './state.svelte';
+import { download } from './wishlist';
 import { ITERATIONS, deriveKey, exportKey, importKey, newSalt, plan, seal, unseal } from './vault';
 
 export type CloudStatus =
@@ -346,13 +347,7 @@ export const cloud = new Cloud();
 
 export function exportFile() {
   const body = JSON.stringify({ app: 'cap-sup', v: 1, at: app.at, ...app.synced() });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
-  a.download = `cap-sup-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  download(`cap-sup-${new Date().toISOString().slice(0, 10)}.json`, body, 'application/json');
 }
 
 /** Reprend les réponses d'un fichier exporté ; elles deviennent la version à jour (et partent en ligne si activée). */
