@@ -36,10 +36,14 @@ describe('liste de vœux', () => {
   });
 
   it('produit une synthèse lisible, sans laisser passer de HTML saisi par l’utilisateur', () => {
-    const html = synthesisHtml([item(offer('mm-1'), '<script>alert(1)</script> entretien le 12/03')], 'Profil Bac+3', '2026-11-30');
+    const it1 = item(offer('mm-1'), '<script>alert(1)</script> entretien le 12/03');
+    it1.wish.dates = [{ start: '2027-03-16', label: 'Date limite de candidature', url: 'https://univ.example/master', checked: '2026-11-30' }];
+    const html = synthesisHtml([it1], 'Profil Bac+3', '2026-11-30');
     expect(html).toContain('Master informatique');
     expect(html).toContain('Mon Master 2027');
-    expect(html).toContain('pour repère');
+    expect(html).toContain('pas encore publié');
+    expect(html).toContain('Dates publiées par mes formations');
+    expect(html).toContain('16 mars 2027');
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
   });
@@ -53,5 +57,12 @@ describe('liste de vœux', () => {
     expect(ics).not.toContain('20261217'); // passé
     expect(ics).not.toContain('Mon Master'); // calendrier 2027 pas encore publié
     expect(ics.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75)).toBe(true);
+  });
+
+  it('met dans l’agenda les dates publiées par les formations', () => {
+    const own = [{ name: 'Master informatique – Université Lyon 1', date: { start: '2027-03-16', label: 'Date limite', url: 'https://univ.example/m', checked: '2026-11-30' } }];
+    const ics = icsCalendar(['monmaster'], '2026-11-30', own);
+    expect(ics).toContain('DTSTART;VALUE=DATE:20270316');
+    expect(ics.replace(/\r\n /g, '')).toContain('SUMMARY:Master informatique – Université Lyon 1 : Date limite');
   });
 });

@@ -22,7 +22,11 @@ lui-même l’importance. Chaque note est expliquée et sourcée.
   résultats (« Modifier une réponse »).
 - **Liste de vœux** classée (statut et notes par vœu, limites Parcoursup et Mon Master contrôlées), exportée en
   **synthèse imprimable** (où candidater, calendrier officiel, pièces à préparer) et en **agenda `.ics`** des échéances
-  officielles (`src/lib/calendar.ts`, à revérifier à chaque campagne).
+  (`src/lib/calendar.ts`, à revérifier à chaque campagne).
+- **Dates de chaque formation** : dans Unaa OS, « Chercher les dates sur le site » fait lire la page de la formation par
+  le serveur (`/api/modules/page`) et propose les dates à venir trouvées près des mots de la candidature
+  (`src/lib/sitedates.ts`), à valider ; ailleurs, saisie à la main. Elles alimentent les échéances, la synthèse et
+  l’agenda.
 - Carte des formations (fond Plan IGN) avec les résidences Crous.
 - Comparateur de 2 à 4 formations (graphique radar et tableau).
 - Page « Méthode et sources » : formule, hypothèses, limites.

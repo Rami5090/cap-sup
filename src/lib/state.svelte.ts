@@ -74,7 +74,7 @@ class AppState {
     this.profile = s.profile ? { ...base, ...s.profile, company: { ...base.company, ...(s.profile.company ?? {}) } } : base;
     this.weights = { ...DEFAULT_WEIGHTS, ...s.weights };
     this.favorites = s.favorites ?? [];
-    this.wishes = s.wishes ?? {};
+    this.wishes = Object.fromEntries(Object.entries(s.wishes ?? {}).map(([id, w]) => [id, { ...emptyWish(), ...w }]));
     this.compare = s.compare ?? [];
     this.filters = { ...defaultFilters(), ...s.filters };
     this.completed = !!s.completed;

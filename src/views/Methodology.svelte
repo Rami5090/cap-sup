@@ -114,7 +114,7 @@
       {#each [PLATFORMS.parcoursup, PLATFORMS.monmaster] as p (p.id)}
         <li class="card card-flat">
           <strong>Calendrier {p.name} {p.campaign} (liste de vœux)</strong>
-          <span class="small muted">{p.official ? 'Calendrier officiel' : 'Pas encore publié : dates de la campagne précédente, pour repère'} · vérifié le {fmtDate({ start: CHECKED, label: '' })}</span>
+          <span class="small muted">{p.official ? 'Calendrier officiel' : 'Pas encore publié : dates à suivre sur le site de chaque formation'} · vérifié le {fmtDate({ start: CHECKED, label: '' })}</span>
           <a class="small" href={p.source} target="_blank" rel="noopener">Source officielle</a>
         </li>
       {/each}

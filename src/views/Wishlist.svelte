@@ -10,8 +10,10 @@
   import { app } from '../lib/state.svelte';
   import { data } from '../lib/store.svelte';
   import type { Offer, Profile, Weights } from '../lib/types';
+  import WishDates from '../components/WishDates.svelte';
   import {
-    STATUS_LABELS, download, emptyWish, icsCalendar, platformCounts, synthesisHtml, type WishItem, type WishStatus
+    STATUS_LABELS, download, emptyWish, formationDeadlines, icsCalendar, platformCounts, synthesisHtml, type WishItem,
+    type WishStatus
   } from '../lib/wishlist';
 
   $effect(() => {
@@ -26,8 +28,9 @@
   const missing = $derived(data.offers.length ? app.favorites.filter((id) => !data.byId.has(id)) : []);
   const items = $derived<WishItem[]>(evals.map((ev) => ({ ev, wish: app.wishes[ev.offer.id] ?? emptyWish() })));
   const counts = $derived(platformCounts(items));
-  const calendars = $derived(counts.map((c) => PLATFORMS[c.id]).filter((p) => p.dates.length));
-  const canIcs = $derived(calendars.some((p) => p.official && upcoming(p, today).length));
+  const calendars = $derived(counts.map((c) => PLATFORMS[c.id]).filter((p) => p.id !== 'etab'));
+  const own = $derived(formationDeadlines(items, today));
+  const canIcs = $derived(own.length > 0 || calendars.some((p) => p.official && upcoming(p, today).length));
   let openId = $state<string | null>(null);
 
   const who = $derived(`Profil ${LEVEL_LABELS[profile.level]}${profile.home ? ` · ${profile.home.nom}` : ''}`);
@@ -37,7 +40,7 @@
     download(`ma-liste-de-voeux-${today}.html`, synthesisHtml(items, who, today), 'text/html;charset=utf-8');
   }
   function exportAgenda() {
-    download('echeances-candidatures.ics', icsCalendar(calendars.map((p) => p.id), today), 'text/calendar;charset=utf-8');
+    download('echeances-candidatures.ics', icsCalendar(calendars.map((p) => p.id), today, own), 'text/calendar;charset=utf-8');
   }
 </script>
 
@@ -48,7 +51,7 @@
       <h1>Ma liste de vœux</h1>
       <p class="muted lead">
         Classe tes vœux par ordre de préférence, suis l’avancement de chaque candidature, puis exporte une synthèse
-        avec les dates officielles pour lancer tes inscriptions.
+        avec les dates publiées par chaque formation pour lancer tes inscriptions.
       </p>
     </div>
     <div class="tools">
@@ -57,7 +60,7 @@
         <Icon name="calendar" size={18} /> Ajouter les échéances à mon agenda
       </button>
       {#if items.length && !canIcs}
-        <p class="small muted">Agenda : disponible dès qu’un calendrier officiel concerne tes vœux (Mon Master 2027 n’est pas encore publié).</p>
+        <p class="small muted">Agenda : ajoute d’abord des dates à tes vœux (bloc « Dates de la formation »).</p>
       {/if}
     </div>
   </header>
@@ -110,6 +113,7 @@
                   <textarea class="input" rows="2" value={w.note} oninput={(e) => (app.wish(o.id).note = e.currentTarget.value)}></textarea>
                 </label>
               </div>
+              <WishDates offer={o} {today} />
               <div class="row links">
                 <a class="btn btn-outline btn-sm" href={o.url} target="_blank" rel="noopener">{o.urlLabel} <Icon name="external" size={16} /></a>
                 <button class="btn btn-ghost btn-sm" onclick={() => app.toggleFavorite(o.id)}><Icon name="trash" size={16} /> Retirer</button>
@@ -127,18 +131,30 @@
       </ol>
 
       <aside class="side">
-        {#each calendars as cal (cal.id)}
-          {@const next = upcoming(cal, cal.official ? today : '0000')}
-          <section class="card card-flat box">
-            <h2 class="h"><Icon name="calendar" size={18} /> {cal.name} {cal.campaign}</h2>
-            {#if !cal.official}
-              <p class="small notice">Calendrier {cal.campaign} pas encore publié : dates de la campagne précédente, pour repère.</p>
-            {/if}
+        <section class="card card-flat box">
+          <h2 class="h"><Icon name="calendar" size={18} /> Mes prochaines échéances</h2>
+          {#if own.length}
             <ul class="dates">
-              {#each next as d, j (d.label)}
-                <li class:next={cal.official && j === 0}><strong>{fmtDate(d)}</strong><span>{d.label}</span></li>
+              {#each own as { name, date }, j (name + date.start + date.label)}
+                <li class:next={j === 0}><strong>{fmtDate(date)}</strong><span>{date.label}</span><span class="small muted">{name}</span></li>
               {/each}
             </ul>
+          {:else}
+            <p class="small muted">Les dates publiées par tes formations (candidature, épreuves, entretiens, résultats) s’affichent ici : ouvre « Dates de la formation » dans chaque vœu.</p>
+          {/if}
+        </section>
+        {#each calendars as cal (cal.id)}
+          <section class="card card-flat box">
+            <h2 class="h"><Icon name="calendar" size={18} /> {cal.name} {cal.campaign}</h2>
+            {#if cal.official}
+              <ul class="dates">
+                {#each upcoming(cal, today) as d (d.label)}
+                  <li><strong>{fmtDate(d)}</strong><span>{d.label}</span></li>
+                {/each}
+              </ul>
+            {:else}
+              <p class="small notice">{cal.pending}</p>
+            {/if}
             <p class="small muted">{cal.limits}</p>
             <p class="small"><a href={cal.source} target="_blank" rel="noopener">Source officielle</a> · vérifiée le {fmtDate({ start: CHECKED, label: '' })}</p>
           </section>
@@ -146,7 +162,7 @@
         {#if counts.some((c) => c.id === 'etab')}
           <section class="card card-flat box">
             <h2 class="h"><Icon name="building" size={18} /> Candidatures directes</h2>
-            <p class="small muted">{PLATFORMS.etab.limits} Note les dates de chaque école dans tes notes : elles figurent sur sa fiche.</p>
+            <p class="small muted">{PLATFORMS.etab.limits}</p>
           </section>
         {/if}
       </aside>
