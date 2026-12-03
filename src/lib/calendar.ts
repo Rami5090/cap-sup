@@ -1,6 +1,6 @@
 // Calendriers des procédures de candidature, recopiés des sites officiels (à revérifier à chaque nouvelle campagne :
-// changer CHECKED et les dates, puis republier). Une campagne non encore publiée garde les dates de l'année
-// précédente, signalées « pour repère » et jamais exportées dans l'agenda.
+// changer CHECKED et les dates, puis republier). Tant qu'une campagne n'est pas publiée, aucune date n'est montrée :
+// l'étudiant s'appuie sur les dates publiées par chaque formation (sitedates.ts).
 import type { Offer } from './types';
 
 export const CHECKED = '2026-11-30';
@@ -18,6 +18,7 @@ export interface Platform {
   name: string;
   campaign: string;
   official: boolean; // calendrier de la campagne visée publié
+  pending: string; // message tant que le calendrier n'est pas publié
   url: string;
   source: string; // page ou document officiel d'où viennent les dates
   limits: string;
@@ -32,6 +33,7 @@ export const PLATFORMS: Record<PlatformId, Platform> = {
     name: 'Parcoursup',
     campaign: '2027',
     official: true,
+    pending: '',
     url: 'https://www.parcoursup.gouv.fr/',
     source: 'https://www.parcoursup.gouv.fr/sites/default/files/database/documents/2026-10/calendrier-parcoursup-2027-805_1.pdf',
     limits: 'Jusqu’à 10 vœux (sous-vœux possibles pour certaines formations), plus 10 vœux en apprentissage. Les vœux ne sont pas classés.',
@@ -59,18 +61,12 @@ export const PLATFORMS: Record<PlatformId, Platform> = {
     name: 'Mon Master',
     campaign: '2027',
     official: false,
+    pending: `Calendrier national 2027 pas encore publié (vérifié le 30 novembre 2026) : suis les dates publiées par chaque formation sur son site.`,
     url: 'https://www.monmaster.gouv.fr/',
     source: 'https://information.monmaster.gouv.fr/calendrier/',
     limits: 'Jusqu’à 15 vœux hors alternance et 15 vœux en alternance.',
     max: { initial: 15, alternance: 15 },
-    dates: [
-      { start: '2026-02-02', label: 'Publication de l’offre de formation et création du compte candidat' },
-      { start: '2026-02-17', end: '2026-03-17', label: 'Dépôt des candidatures' },
-      { start: '2026-04-30', label: 'Alternance : réponses (placement en recherche de contrat ou refus)' },
-      { start: '2026-06-03', end: '2026-06-16', label: 'Phase principale d’admission' },
-      { start: '2026-06-19', end: '2026-07-19', label: 'Phase complémentaire' },
-      { start: '2026-07-20', end: '2026-08-30', label: 'Gestion des désistements' }
-    ],
+    dates: [],
     documents: [
       'CV',
       'Lettre de motivation adaptée à chaque master',
@@ -83,6 +79,7 @@ export const PLATFORMS: Record<PlatformId, Platform> = {
     name: 'Candidature auprès de l’établissement',
     campaign: '',
     official: true,
+    pending: '',
     url: '',
     source: '',
     limits: 'Pas de limite nationale : chaque école ou université fixe sa procédure et ses dates.',
